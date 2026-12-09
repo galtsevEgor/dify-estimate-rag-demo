@@ -1,0 +1,19 @@
+# Dependencies & caches
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.next/
+dist/
+build/
+.turbo/
+
+# Secrets & local OS files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db

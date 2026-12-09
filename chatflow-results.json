@@ -1,0 +1,59 @@
+[
+  {
+    "case": "exact_code",
+    "query": "Найди EST-101",
+    "expected": "EST-101",
+    "answer": "**EST-101** · Штукатурка внутренних кирпичных стен цементно-песчаным раствором слоем 20 мм\n\n- Единица: m2\n- Количество: 120.0\n- Цена за единицу: 185.50\n- Источник: `estimate_walls.csv`",
+    "status": "succeeded",
+    "error": null,
+    "sources": [
+      "estimate_walls.csv"
+    ]
+  },
+  {
+    "case": "informal",
+    "query": "Нужно поштукатурить кирпичную стену внутри цементным раствором, слой два сантиметра",
+    "expected": "EST-101",
+    "answer": "**EST-101** · Штукатурка внутренних кирпичных стен цементно-песчаным раствором слоем 20 мм\n\n- Единица: m2\n- Количество: 120.0\n- Цена за единицу: 185.50\n- Источник: `estimate_walls.csv`",
+    "status": "succeeded",
+    "error": null,
+    "sources": [
+      "estimate_walls.csv",
+      "estimate_walls.csv",
+      "estimate_walls.csv"
+    ]
+  },
+  {
+    "case": "near_neighbor_thickness",
+    "query": "Стяжка из цемента и песка толщиной 6 см",
+    "expected": "EST-205",
+    "answer": "**EST-205** · Устройство цементно-песчаной стяжки пола толщиной 60 мм\n\n- Единица: m2\n- Количество: 42.0\n- Цена за единицу: 218.00\n- Источник: `estimate_floors.csv`",
+    "status": "succeeded",
+    "error": null,
+    "sources": [
+      "estimate_floors.csv",
+      "estimate_floors.csv",
+      "estimate_walls.csv"
+    ]
+  },
+  {
+    "case": "near_neighbor_surface",
+    "query": "Положить керамогранит на пол на клей",
+    "expected": "EST-203",
+    "answer": "**EST-203** · Укладка керамогранитной плитки на пол на клею\n\n- Единица: m2\n- Количество: 48.0\n- Цена за единицу: 315.50\n- Источник: `estimate_floors.csv`",
+    "status": "succeeded",
+    "error": null,
+    "sources": [
+      "estimate_floors.csv"
+    ]
+  },
+  {
+    "case": "negative",
+    "query": "Монтаж медных труб отопления диаметром 22 мм",
+    "expected": null,
+    "answer": "В сметах не найдено",
+    "status": "succeeded",
+    "error": null,
+    "sources": []
+  }
+]

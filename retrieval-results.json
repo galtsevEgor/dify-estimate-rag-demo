@@ -1,0 +1,186 @@
+{
+  "dataset_id": "1d088008-6ecd-4b08-8507-5f79047bf75f",
+  "threshold": 0.6,
+  "top_k": 3,
+  "passed": 5,
+  "total": 5,
+  "note": "Negative passes only when retrieval abstains. Tune threshold using more labeled queries.",
+  "results": [
+    {
+      "case": "exact_code",
+      "query": "Найди EST-101",
+      "expected_code": "EST-101",
+      "requested_method": "full_text_search",
+      "actual_method": "full_text_search",
+      "fallback_reason": null,
+      "expected_rank": 1,
+      "passed": true,
+      "rankings": [
+        {
+          "rank": 1,
+          "codes": [
+            "EST-101"
+          ],
+          "score": 0.0,
+          "document": {
+            "id": "b21e5272-0be7-46df-bdb0-f613a0c2250c",
+            "data_source_type": "upload_file",
+            "name": "estimate_walls.csv",
+            "doc_type": null,
+            "doc_metadata": null
+          },
+          "document_id": "b21e5272-0be7-46df-bdb0-f613a0c2250c",
+          "content": "code: EST-101 | work: Штукатурка внутренних кирпичных стен цементно-песчаным раствором слоем 20 мм | unit: m2 | qty: 120.0 | price: 185.50 | source: estimate_walls.csv"
+        }
+      ],
+      "interpretation": "retrieval candidates; scores are not calibrated confidence"
+    },
+    {
+      "case": "informal",
+      "query": "Нужно поштукатурить кирпичную стену внутри цементным раствором, слой два сантиметра",
+      "expected_code": "EST-101",
+      "requested_method": "semantic_search",
+      "actual_method": "semantic_search",
+      "fallback_reason": null,
+      "expected_rank": 1,
+      "passed": true,
+      "rankings": [
+        {
+          "rank": 1,
+          "codes": [
+            "EST-101"
+          ],
+          "score": 0.7431882,
+          "document": {
+            "id": "b21e5272-0be7-46df-bdb0-f613a0c2250c",
+            "data_source_type": "upload_file",
+            "name": "estimate_walls.csv",
+            "doc_type": null,
+            "doc_metadata": null
+          },
+          "document_id": "b21e5272-0be7-46df-bdb0-f613a0c2250c",
+          "content": "code: EST-101 | work: Штукатурка внутренних кирпичных стен цементно-песчаным раствором слоем 20 мм | unit: m2 | qty: 120.0 | price: 185.50 | source: estimate_walls.csv"
+        },
+        {
+          "rank": 2,
+          "codes": [
+            "EST-102"
+          ],
+          "score": 0.6381904,
+          "document": {
+            "id": "b21e5272-0be7-46df-bdb0-f613a0c2250c",
+            "data_source_type": "upload_file",
+            "name": "estimate_walls.csv",
+            "doc_type": null,
+            "doc_metadata": null
+          },
+          "document_id": "b21e5272-0be7-46df-bdb0-f613a0c2250c",
+          "content": "code: EST-102 | work: Штукатурка внутренних бетонных стен гипсовой смесью слоем 10 мм | unit: m2 | qty: 95.5 | price: 142.00 | source: estimate_walls.csv"
+        },
+        {
+          "rank": 3,
+          "codes": [
+            "EST-103"
+          ],
+          "score": 0.60018843,
+          "document": {
+            "id": "b21e5272-0be7-46df-bdb0-f613a0c2250c",
+            "data_source_type": "upload_file",
+            "name": "estimate_walls.csv",
+            "doc_type": null,
+            "doc_metadata": null
+          },
+          "document_id": "b21e5272-0be7-46df-bdb0-f613a0c2250c",
+          "content": "code: EST-103 | work: Шпаклевка внутренних стен под окраску в два слоя | unit: m2 | qty: 140.0 | price: 78.25 | source: estimate_walls.csv"
+        }
+      ],
+      "interpretation": "retrieval candidates; scores are not calibrated confidence"
+    },
+    {
+      "case": "near_neighbor_thickness",
+      "query": "Стяжка из цемента и песка толщиной 6 см",
+      "expected_code": "EST-205",
+      "requested_method": "semantic_search",
+      "actual_method": "semantic_search",
+      "fallback_reason": null,
+      "expected_rank": 1,
+      "passed": true,
+      "rankings": [
+        {
+          "rank": 1,
+          "codes": [
+            "EST-205"
+          ],
+          "score": 0.680173,
+          "document": {
+            "id": "65ace189-73bb-469e-92fc-7c64d8b57dae",
+            "data_source_type": "upload_file",
+            "name": "estimate_floors.csv",
+            "doc_type": null,
+            "doc_metadata": null
+          },
+          "document_id": "65ace189-73bb-469e-92fc-7c64d8b57dae",
+          "content": "code: EST-205 | work: Устройство цементно-песчаной стяжки пола толщиной 60 мм | unit: m2 | qty: 42.0 | price: 218.00 | source: estimate_floors.csv"
+        },
+        {
+          "rank": 2,
+          "codes": [
+            "EST-201"
+          ],
+          "score": 0.6452609,
+          "document": {
+            "id": "65ace189-73bb-469e-92fc-7c64d8b57dae",
+            "data_source_type": "upload_file",
+            "name": "estimate_floors.csv",
+            "doc_type": null,
+            "doc_metadata": null
+          },
+          "document_id": "65ace189-73bb-469e-92fc-7c64d8b57dae",
+          "content": "code: EST-201 | work: Устройство цементно-песчаной стяжки пола толщиной 40 мм | unit: m2 | qty: 85.0 | price: 165.00 | source: estimate_floors.csv"
+        }
+      ],
+      "interpretation": "retrieval candidates; scores are not calibrated confidence"
+    },
+    {
+      "case": "near_neighbor_surface",
+      "query": "Положить керамогранит на пол на клей",
+      "expected_code": "EST-203",
+      "requested_method": "semantic_search",
+      "actual_method": "semantic_search",
+      "fallback_reason": null,
+      "expected_rank": 1,
+      "passed": true,
+      "rankings": [
+        {
+          "rank": 1,
+          "codes": [
+            "EST-203"
+          ],
+          "score": 0.6844726,
+          "document": {
+            "id": "65ace189-73bb-469e-92fc-7c64d8b57dae",
+            "data_source_type": "upload_file",
+            "name": "estimate_floors.csv",
+            "doc_type": null,
+            "doc_metadata": null
+          },
+          "document_id": "65ace189-73bb-469e-92fc-7c64d8b57dae",
+          "content": "code: EST-203 | work: Укладка керамогранитной плитки на пол на клею | unit: m2 | qty: 48.0 | price: 315.50 | source: estimate_floors.csv"
+        }
+      ],
+      "interpretation": "retrieval candidates; scores are not calibrated confidence"
+    },
+    {
+      "case": "negative",
+      "query": "Монтаж медных труб отопления диаметром 22 мм",
+      "expected_code": null,
+      "requested_method": "semantic_search",
+      "actual_method": "semantic_search",
+      "fallback_reason": null,
+      "expected_rank": null,
+      "passed": true,
+      "rankings": [],
+      "interpretation": "retrieval candidates; scores are not calibrated confidence"
+    }
+  ]
+}

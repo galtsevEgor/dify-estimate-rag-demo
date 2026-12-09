@@ -1,0 +1,264 @@
+app:
+  description: Демо RAG на двух вымышленных сметах.
+  icon: 🔎
+  icon_background: '#F0F4FF'
+  icon_type: emoji
+  mode: advanced-chat
+  name: Поиск по строительным сметам
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/ollama:1.0.4@5d39c30ea84ce4137df99ef33f4f9d74497c8f4e5605d17b47a553a33b194486
+    version: null
+kind: app
+site:
+  chat_color_theme: null
+  chat_color_theme_inverted: false
+  copyright: null
+  custom_disclaimer: ''
+  default_language: en-US
+  description: null
+  icon: 🔎
+  icon_background: '#F0F4FF'
+  icon_type: emoji
+  input_placeholder: null
+  privacy_policy: null
+  show_workflow_steps: true
+  title: Поиск по строительным сметам
+  use_icon_as_answer_icon: false
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload: {}
+    opening_statement: 'Задайте вопрос по тестовым сметам. Например: «Найди EST-101».'
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions:
+    - Найди EST-101
+    - Положить керамогранит на пол на клей
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: knowledge-retrieval
+      id: 1-source-2-target
+      source: '1'
+      sourceHandle: source
+      target: '2'
+      targetHandle: target
+      type: custom
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: knowledge-retrieval
+        targetType: llm
+      id: 2-source-3-target
+      source: '2'
+      sourceHandle: source
+      target: '3'
+      targetHandle: target
+      type: custom
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 3-source-4-target
+      source: '3'
+      sourceHandle: source
+      target: '4'
+      targetHandle: target
+      type: custom
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: answer
+      id: 4-source-5-target
+      source: '4'
+      sourceHandle: source
+      target: '5'
+      targetHandle: target
+      type: custom
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Запрос по смете
+        type: start
+        variables: []
+      height: 90
+      id: '1'
+      position:
+        x: 80
+        y: 260
+      positionAbsolute:
+        x: 80
+        y: 260
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        dataset_ids:
+        - eei750Vx56+GW7Be0XezgVzie5m/yKUrFYCLDKZs7G6D8wO81LEmyrEWW6A8HXl1
+        desc: ''
+        multiple_retrieval_config:
+          reranking_enable: false
+          top_k: 3
+        query_variable_selector:
+        - sys
+        - query
+        retrieval_mode: multiple
+        selected: false
+        title: Поиск строк сметы
+        type: knowledge-retrieval
+      height: 90
+      id: '2'
+      position:
+        x: 400
+        y: 260
+      positionAbsolute:
+        x: 400
+        y: 260
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '2'
+          - result
+        desc: ''
+        model:
+          completion_params:
+            num_predict: 30
+            temperature: 0
+          mode: chat
+          name: qwen2.5:1.5b
+          provider: langgenius/ollama/ollama
+        prompt_template:
+        - id: instructions
+          role: system
+          text: 'Выбери одну подходящую строку из результатов поиска по сметам. Выведи
+            только её шифр вида EST-123.
+
+            Если в вопросе указан шифр, ищи точное совпадение. Иначе учитывай вид
+            работы, материал, место и толщину. 6 см = 60 мм, 2 см = 20 мм. При прочих
+            равных выбирай первую строку. Если строк нет, выведи NONE.
+
+
+            Найденные строки:
+
+            {{#context#}}'
+        - id: question
+          role: user
+          text: '{{#sys.query#}}'
+        selected: false
+        title: Ответ на основе найденных строк
+        type: llm
+        vision:
+          enabled: false
+      height: 90
+      id: '3'
+      position:
+        x: 720
+        y: 260
+      positionAbsolute:
+        x: 720
+        y: 260
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        code: "import re\n\n\ndef main(rows: list, query: str, chosen: str) -> dict:\n\
+          \    pattern = r\"\\bEST-\\d+\\b\"\n    requested = re.search(pattern, query.upper())\n\
+          \    suggested = re.search(pattern, chosen.upper())\n    candidates = {}\n\
+          \    for row in rows:\n        fields = dict(item.split(\": \", 1) for item\
+          \ in row[\"content\"].split(\" | \") if \": \" in item)\n        if \"code\"\
+          \ in fields:\n            candidates[fields[\"code\"]] = fields\n\n    if\
+          \ requested:\n        fields = candidates.get(requested.group())\n    else:\n\
+          \        fields = candidates.get(suggested.group()) if suggested else None\n\
+          \        fields = fields or next(iter(candidates.values()), None)\n    if\
+          \ not fields:\n        return {\"text\": \"В сметах не найдено\"}\n\n  \
+          \  text = (\n        f\"**{fields['code']}** · {fields['work']}\\n\\n\"\n\
+          \        f\"- Единица: {fields['unit']}\\n\"\n        f\"- Количество: {fields['qty']}\\\
+          n\"\n        f\"- Цена за единицу: {fields['price']}\\n\"\n        f\"-\
+          \ Источник: `{fields['source']}`\"\n    )\n    return {\"text\": text}\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          text:
+            children: null
+            type: string
+        selected: false
+        title: Проверка шифра и копирование строки
+        type: code
+        variables:
+        - value_selector:
+          - '2'
+          - result
+          variable: rows
+        - value_selector:
+          - sys
+          - query
+          variable: query
+        - value_selector:
+          - '3'
+          - text
+          variable: chosen
+      height: 90
+      id: '4'
+      position:
+        x: 1040
+        y: 260
+      positionAbsolute:
+        x: 1040
+        y: 260
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        answer: '{{#4.text#}}'
+        desc: ''
+        selected: false
+        title: Позиция и источник
+        type: answer
+        variables: []
+      height: 90
+      id: '5'
+      position:
+        x: 1360
+        y: 260
+      positionAbsolute:
+        x: 1360
+        y: 260
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.85
+  rag_pipeline_variables: []
