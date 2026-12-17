@@ -4,6 +4,8 @@
 
 **Локальный RAG-пайплайн на Dify 1.20, Ollama, Qdrant и Python 3 для точного поиска позиций в табличных сметах без облачных API-ключей**
 
+[![CI](https://github.com/galtsevEgor/dify-estimate-rag-demo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/galtsevEgor/dify-estimate-rag-demo/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-194C3F?style=flat-square)](LICENSE)
 ![Dify 1.20](https://img.shields.io/badge/Dify-1.20.0-194C3F?style=flat-square)
 ![Ollama](https://img.shields.io/badge/Ollama-Local%20Inference-181715?style=flat-square&logo=ollama&logoColor=white)
 ![Embeddings bge-m3](https://img.shields.io/badge/Embeddings-bge--m3-181715?style=flat-square)
@@ -72,6 +74,7 @@
 | --- | --- |
 | `data/` | Две синтетические строительные сметы (`estimate_walls.csv`, `estimate_floors.csv`), `10` позиций |
 | `demo.py` | Скрипт загрузки CSV в Knowledge API Dify (`seed`) и автопроверки поиска (`test`) без внешних зависимостей |
+| `test_demo.py` | Автономные модульные тесты `unittest` для валидации CSV, оценщика `demo.py test`, результатов и Python-узла Chatflow |
 | `estimate-chatflow.yml` | Экспортируемый 5-узловой Chatflow для импорта в Dify Studio |
 | `start-dify.ps1` | Скрипт локального запуска Dify `1.20.0` (порт `127.0.0.1:18080`) и контейнера Ollama на Windows |
 | `retrieval-results.json` | Отчёт изолированной проверки поиска (`demo.py test`: `5/5 passed`) |
@@ -109,6 +112,12 @@
 ```powershell
 docker stop dify-estimate-demo-ollama
 docker compose -p dify-estimate-demo --project-directory "$env:LOCALAPPDATA\Temp\dify-estimate-demo-1.20.0\docker" stop
+```
+
+Для автономной проверки логики загрузки смет, оценщика `demo.py test` и Python-узла из `estimate-chatflow.yml` без поднятия Docker:
+
+```sh
+python -m unittest -v test_demo.py
 ```
 
 ---
