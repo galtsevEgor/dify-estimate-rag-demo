@@ -206,8 +206,12 @@ def wait_batch(client, prefix, batch, timeout, interval):
 
 def test(client, args):
     results = []
-    for case, query, expected in CASES:
-        requested_method = args.exact_method if case == "exact_code" else "semantic_search"
+    cases = CASES
+    if getattr(args, "suite", "smoke") == "extended":
+        from evaluate import extended_cases
+        cases = extended_cases()
+    for case, query, expected in cases:
+        requested_method = args.exact_method if case.startswith("exact_code") else "semantic_search"
         method = requested_method
         fallback_reason = None
 
@@ -222,7 +226,7 @@ def test(client, args):
         try:
             response = retrieve(method)
         except ApiError as exc:
-            if not (case == "exact_code" and method == "full_text_search"
+            if not (case.startswith("exact_code") and method == "full_text_search"
                     and args.exact_fallback == "semantic_search" and exc.status in {400, 500, 501}):
                 raise
             fallback_reason = str(exc)
@@ -247,6 +251,8 @@ def test(client, args):
               "passed": sum(item["passed"] for item in results), "total": len(results),
               "note": "Negative passes only when retrieval abstains. Tune threshold using more labeled queries.",
               "results": results}
+    from evaluate import retrieval_metrics
+    report["metrics"] = retrieval_metrics(results)
     serialized = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -265,8 +271,10 @@ def main():
     seed_parser.add_argument("--dataset-name", help="Optional unique name (max 40 characters)")
     seed_parser.add_argument("--index-timeout", type=float, default=600)
     seed_parser.add_argument("--poll-interval", type=float, default=2)
-    test_parser = subparsers.add_parser("test", help="Evaluate five retrieval queries; failures exit 1")
+    test_parser = subparsers.add_parser("test", help="Evaluate retrieval queries; failures exit 1")
     test_parser.add_argument("dataset_id")
+    test_parser.add_argument("--suite", choices=["smoke", "extended"], default="smoke",
+                             help="5 smoke or 50 labeled retrieval queries")
     test_parser.add_argument("--threshold", type=float, default=SEMANTIC_THRESHOLD)
     test_parser.add_argument("--top-k", type=int, default=3)
     test_parser.add_argument("--output", type=Path, help="Write UTF-8 JSON report as well as stdout")

@@ -17,3 +17,4 @@ build/
 *.key
 .DS_Store
 Thumbs.db
+eval-*.json

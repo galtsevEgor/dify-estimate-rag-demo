@@ -43,6 +43,34 @@ def make_test_args(output_path=None, exact_fallback="none"):
 
 
 class DemoUnitTests(unittest.TestCase):
+    def test_extended_suite_and_retrieval_metrics(self):
+        from evaluate import extended_cases, retrieval_metrics
+        suite = extended_cases()
+        self.assertEqual(len(suite), 50)
+        self.assertEqual(sum(not code for _, _, code in suite), 10)
+        self.assertEqual(sum(case.startswith("exact_code/") for case, _, _ in suite), 10)
+        ranks = [1, 2, None, None]
+        report = retrieval_metrics([
+            dict(case=str(i), passed=i in [0, 3], expected_code="EST-101" if i < 3 else None,
+                 expected_rank=rank, rankings=[] if not rank else [{}])
+            for i, rank in enumerate(ranks)
+        ])
+        self.assertEqual(report["hit_at_1"], 1/3)
+        self.assertEqual(report["hit_at_k"], 2/3)
+        self.assertEqual(report["mrr_at_k"], 0.5)
+        self.assertEqual(report["negative_abstention"], 1)
+
+    def test_saved_answers_checked_against_csv_and_labels(self):
+        from evaluate import score_answers
+        records = json.loads((ROOT / "chatflow-results.json").read_text(encoding="utf-8"))
+        self.assertEqual(score_answers(records, demo.CASES)["passed"], 5)
+        with self.assertRaises(ValueError):
+            score_answers(records[:-1], demo.CASES)
+        records[0]["answer"] = records[0]["answer"].replace("185.50", "185.51")
+        records[1]["sources"] = ["wrong.csv"]
+        records[-1]["answer"] = "EST-201"
+        self.assertEqual(score_answers(records, demo.CASES)["passed"], 2)
+
     def test_load_inputs_synthetic_csvs(self):
         documents = demo.load_inputs(ROOT / "data")
         self.assertEqual([doc["name"] for doc in documents], ["estimate_floors.csv", "estimate_walls.csv"])
